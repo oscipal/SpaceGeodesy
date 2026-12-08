@@ -197,9 +197,9 @@ def arrow(slide, x1, y1, x2, y2, color=GREY):
     return c
 
 
-def picture(slide, name, x, y, w, h, align="center"):
-    """Fit figures/slides/<name>.png into the box, keeping its aspect ratio."""
-    f = FIG / f"{name}.png"
+def picture(slide, name, x, y, w, h, align="center", ext="png"):
+    """Fit figures/slides/<name>.<ext> into the box, keeping its aspect ratio (a GIF stays animated)."""
+    f = FIG / f"{name}.{ext}"
     iw, ih = Image.open(f).size
     s = min(w / iw, h / ih)
     pw, ph = int(iw * s), int(ih * s)
@@ -272,26 +272,42 @@ def build():
     drop_empty_placeholders(s, keep=("title", "center_title"))
 
     # 2 motivation --------------------------------------------------------------
-    s = content_slide(prs, "Eleven dike intrusions since November 2023, but no eruption since August 2025",
-                      "[Speaker 1] 1 min. Svartsengi already inflated in 2020 and 2022 without eruptions. Since "
-                      "November 2023 the pattern repeats: magma collects beneath Svartsengi, the ground rises, then "
-                      "a dike breaks out towards Sundhnúkur and the ground drops within hours. 11 intrusions and 9 "
-                      "eruptions until July 2025. Since August 2025 nothing happened, although the ground keeps "
-                      "rising. Why? Supply declining, or the crust stronger? Both would show in rate and pattern.")
-    picture(s, "timeline", X0, Y0, W0, 3000000)
-    text(s, X0, Y0 + 3250000, W0, 1500000, [
-        "Magma accumulates at 4 to 5 km depth beneath Svartsengi, the ground rises",
-        "A dike propagates towards Sundhnúkur, the ground subsides within hours",
-        "Since August 2025: uplift continues, but no new intrusion (the current pause)",
+    s = content_slide(prs, "Since August 2025 the ground keeps rising, but no eruption follows",
+                      "[Speaker 1] 1.5 min. First the terms, with the bullets. Inflation: magma collects in a "
+                      "reservoir at 4 to 5 km depth beneath Svartsengi and pushes the ground up. Dike intrusion: "
+                      "the pressure gets too high, the rock breaks and magma flows sideways in a thin vertical "
+                      "sheet, the dike, towards the Sundhnúkur crater row; the reservoir loses magma, so the ground "
+                      "drops within hours. Eruption: the dike reaches the surface. Then the map: Svartsengi, where "
+                      "the ground rises; the Sundhnúkur crater row next to it, where the dikes break out and erupt; "
+                      "and station SENG between them. Then the plot: daily GNSS uplift "
+                      "at station SENG, 2.2 km from the centre. Since November 2023 a saw tooth: weeks of steady "
+                      "uplift, then a sudden drop at each of the 11 events, 2 dike intrusions without eruption and "
+                      "9 eruptions (red marks). The last eruption started on 16 July 2025. Since then the ground "
+                      "has kept rising for more than a year, higher than before every earlier eruption, but no "
+                      "eruption came (shaded). That is the open question behind our project: is the supply "
+                      "declining, or does the crust hold more? Both would show in the uplift rate and pattern. "
+                      "Svartsengi had already inflated in 2020 and 2022 without erupting.")
+    picture(s, "events", X0, Y0, 7300000, 3150000, align="left")
+    picture(s, "locmap", X0 + 7450000, Y0, W0 - 7450000, 3150000)
+    text(s, X0, Y0 + 3300000, W0, 1550000, [
+        [("Inflation: ", {"bold": True}), ("magma collects at 4 to 5 km depth beneath Svartsengi, the ground rises",
+                                           {})],
+        [("Dike intrusion: ", {"bold": True}), ("the magma breaks out sideways as a vertical sheet towards "
+                                                "Sundhnúkur, the ground at Svartsengi drops within hours", {})],
+        [("Eruption: ", {"bold": True}), ("the dike reaches the surface", {})],
     ], size=18, bullets=True)
-    source(s, "Event dates: Parks et al. (2025), EPSL 658, 119324; Parks et al. (2026), EGU26-6017; "
+    source(s, "GNSS SENG (NGL), vertical relative to REYK. Event dates: Parks et al. (2025), EPSL 658, 119324; "
               "Icelandic Meteorological Office")
 
     # 3 background ---------------------------------------------------------------
     s = content_slide(prs, "GNSS and InSAR complement each other",
                       "[Speaker 1] 1 min. GNSS gives precise daily 3D positions, but only at a few points. InSAR maps "
                       "the whole area, but only in the line of sight of the satellite and every 6 or 12 days. "
-                      "Two viewing geometries allow a split into vertical and east motion.")
+                      "Two viewing geometries allow a split into vertical and east motion. Explain the terms: the "
+                      "line of sight is the direction from the ground to the satellite; ascending means the "
+                      "satellite flies north, descending south, so it sees the ground from two sides. An "
+                      "interferogram is the phase difference between two radar images, i.e. the motion between "
+                      "two dates.")
     cw = (W0 - 400000) // 2
     for k, (head, lines) in enumerate((
             ("GNSS", ["Daily positions in 3D", "Millimetre precision", "Only at single stations"]),
@@ -387,31 +403,38 @@ def build():
     divider(prs, 1, "How did the uplift rate change across the cycles and during the pause?",
             "[Speaker 3] Transition to the first question.")
 
-    s = content_slide(prs, "Since November 2023: steady uplift, then sudden subsidence at every event",
-                      "[Speaker 3] 1 min. Vertical displacement at the uplift centre. Small uplift periods in 2020 "
-                      "and 2022. From November 2023 a saw tooth: weeks of steady uplift, then a drop at each dike "
-                      "intrusion or eruption. Each cycle from March 2024 added 235 to 325 mm. After July 2025 no "
-                      "drop any more: the centre rose by 325 ± 20 mm until February 2026.")
-    picture(s, "centre", X0, Y0, W0, YB - Y0)
-    source(s, "Mean over 3 x 3 pixels at the uplift centre (63.866°N, 22.458°W), unfiltered LiCSBAS time series")
+    s = content_slide(prs, "Every cycle the same bulge grows, and collapses at the event",
+                      "[Speaker 3] 1 min. Animation, plays by itself in the slide show (about 12 s, then loops). "
+                      "Left: uplift since the start of the current inflation period, so the map starts from zero "
+                      "after every event. Right: the saw tooth from slide 2, here from InSAR at the centre; the blue line is the date of the "
+                      "map. Watch two things: the bulge always grows at the same place west of the crater row "
+                      "(question 3), and it grows more slowly from cycle to cycle (question 1). In the pause it "
+                      "simply keeps growing. Grey pixels are masked, mostly new lava.")
+    picture(s, "anim", X0, Y0, W0, YB - Y0, ext="gif")
+    source(s, "Vertical from the decomposition of both frames, October 2023 to 3 February 2026 (end of the "
+              "descending data); one frame per epoch")
 
-    s = content_slide(prs, "The uplift rate fell in steps, and keeps falling during the pause",
-                      "[Speaker 3] 1.5 min. Each segment is the rate of one inflation period, black InSAR, blue GNSS. "
-                      "About 11 mm/day after the first intrusion, about 6 in early 2024, then constant at about 4 "
-                      "through 2024, 2.6 in 2025. In the pause the rate no longer stays constant: from 2.5 mm/day in "
-                      "August 2025 it falls window by window to 0.39 ± 0.05 mm/day at SENG in autumn 2026. "
-                      "InSAR and GNSS show the same decline. HS02 is closest to the centre and fastest, so compare "
-                      "rates only at the same point.")
+    s = content_slide(prs, "The ground rises ever more slowly, also during the pause",
+                      "[Speaker 3] 1.5 min. The rate is how many millimetres the ground rises per day. We fit a "
+                      "straight line to each inflation period, from just after one event to just before the next. "
+                      "Each dot is one period at GNSS SENG, the horizontal bar shows how long the period lasted, "
+                      "the vertical bar the uncertainty. SENG is shown because it is the only station near the "
+                      "centre with data for every period. During the eruption cycles the rate fell step by step: "
+                      "9.5 mm/day after the first dike in November 2023, about 3.6 in 2024, about 2.5 in 2025. In "
+                      "the pause there is no drop that resets the system, so we use 60 day windows: the rate keeps "
+                      "falling, to 0.39 ± 0.05 mm/day in autumn 2026. HS02, closer to the centre, rises up to 27 % "
+                      "faster (11.4 ± 1.2 mm/day in November 2023), and InSAR shows the same decline.")
     picture(s, "rates", X0, Y0, 7700000, YB - Y0, align="left")
     x2 = X0 + 7950000
-    stat(s, x2, Y0 + 300000, 2780000, "0.39 ± 0.05", "mm/day at SENG, Aug to Oct 2026 (2.25 in Aug 2025)",
-         color=PETROL, vsize=30)
-    text(s, x2, Y0 + 2200000, 2780000, 2400000, [
-        "Nov 2023: 11.4 ± 1.2 mm/day (HS02)",
-        "2024: about 4 mm/day",
-        "2025: about 2.6 mm/day",
-    ], size=16, bullets=True, space=8)
-    source(s, "Line fit per period; 1σ corrected for autocorrelated residuals; pause from 6 Aug 2025 in 60 day windows")
+    stat(s, x2, Y0 + 200000, 2780000, "9.5 → 0.39", "mm/day at SENG, Nov 2023 to autumn 2026", color=PETROL, vsize=30)
+    text(s, x2, Y0 + 1900000, 2780000, 2900000, [
+        [("Rate: ", {"bold": True}), ("mm of uplift per day, one line fit per period", {})],
+        [("Cycles: ", {"bold": True}), ("fell in steps, 9.5 → 3.6 → 2.5", {})],
+        [("Pause: ", {"bold": True}), ("no reset, the rate keeps falling", {})],
+        "Same decline at HS02 and in InSAR",
+    ], size=16, bullets=True, space=10)
+    source(s, "GNSS SENG (NGL), 2.2 km from the centre; 1σ corrected for autocorrelated residuals; "
+              "pause from 6 Aug 2025 in 60 day windows")
 
     # ===== question 2 ==================================================================
     divider(prs, 2, "How well does InSAR agree with GNSS during rapid deformation?",
@@ -422,36 +445,37 @@ def build():
                       "against GNSS. They lie on the 1:1 line: RMS 16 mm ascending, 15 mm descending, 20 mm vertical, "
                       "11 stations. The rates per period agree too: InSAR is on average 0.18 mm/day, or 5 to 7 %, "
                       "lower than GNSS at HS02 and SENG.")
-    picture(s, "gnss", X0, Y0, 5600000, YB - Y0, align="left")
-    x2 = X0 + 6200000
-    stat(s, x2, Y0 + 200000, 4400000, "15 to 20 mm", "RMS difference per inflation period, 11 stations")
-    text(s, x2, Y0 + 2000000, 4400000, 2600000, [
-        "80 to 86 pairs per component",
-        "Rates: InSAR 0.18 mm/day (5 to 7 %) below GNSS",
-        "SKSH, 2020 to 2026: 23 mm RMS over the whole series",
-    ], size=18, bullets=True, space=10)
+    picture(s, "gnss", X0, Y0, W0, 3700000)
+    text(s, X0, Y0 + 3950000, W0, 800000, [
+        [("Each point: change over one inflation period at one station (11 stations). ", {"size": 18}),
+         ("Rates: ", {"size": 18, "bold": True}),
+         ("InSAR 0.18 mm/day (5 to 7 %) below GNSS.", {"size": 18})],
+    ], size=18)
     source(s, "Pairs affected by known problems (descending gap Dec 2023 to Jan 2024, steps at the dikes) excluded")
 
-    s = content_slide(prs, "Across the dike intrusions InSAR fails near the dikes",
-                      "[Speaker 4] 1.5 min. Metre scale motion at the dikes cannot be unwrapped over 100 m pixels, "
-                      "and new lava destroys coherence. With default settings all ten descending interferograms "
-                      "across 10 November 2023 were rejected; after the fix the misfit to GNSS dropped from 87 to "
-                      "20 mm. Still, next to the dikes the step is wrong by 350 to 760 mm. Also the fast cycles of "
-                      "late 2023 had too few 12 day epochs for an InSAR rate: there GNSS is needed.")
-    cw = (W0 - 2 * 350000) // 3
+    s = content_slide(prs, "InSAR follows GNSS over six years, but fails right next to the dikes",
+                      "[Speaker 4] 1.5 min. The plot shows station SKSH, 1.1 km from the centre: vertical InSAR, from "
+                      "the ascending and descending frames, against daily GNSS up, January 2020 to February 2026. "
+                      "They agree within 27 mm RMS over the whole series, including the dike intrusions and "
+                      "eruptions (red lines); the gaps are periods without GNSS data. After the July 2025 eruption "
+                      "InSAR stays about 50 mm above GNSS, because it missed part of that drop. Right next to the dikes it is "
+                      "different: metre scale motion cannot be unwrapped over 100 m pixels, and new lava destroys "
+                      "coherence. There the 10 November 2023 step is wrong by 350 to 760 mm, and the RMS over all "
+                      "events is 57 to 93 mm. With default settings all ten descending interferograms across 10 "
+                      "November 2023 were rejected; after the loop closure fix the misfit to GNSS dropped from 87 "
+                      "to 20 mm. Also the fast cycles of late 2023 had too few 12 day epochs for an InSAR rate: "
+                      "there GNSS is needed.")
+    cw = (W0 - 2 * 300000) // 3
     for k, (val, lab, col) in enumerate((
+            ("27 mm", "vertical RMS at SKSH, Jan 2020 to Feb 2026", BLUE),
             ("350 to 760 mm", "misfit of the 10 Nov 2023 step at the 5 stations next to the dikes", RED),
-            ("57 to 93 mm", "RMS over all intrusions and eruptions (vertical, east, ascending)", RED),
-            ("87 → 20 mm", "median RMS to GNSS, descending LOS, before and after the loop closure fix", BLUE))):
-        x = X0 + k * (cw + 350000)
-        b = box(s, x, Y0, cw, 1900000, name=f"Stat {k}")
-        box_text(b, [[(val, {"size": 32 if k == 0 else 28, "bold": k == 0, "color": col})],
-                     [(lab, {"size": 16, "color": INK})]], anchor=MSO_ANCHOR.TOP, margin=Pt(16))
-    text(s, X0, Y0 + 2300000, W0, 2200000, [
-        "Unwrapping: metre scale gradients over 50 to 110 m pixels; new lava removes coherence",
-        "12 day revisit in 2023 and 2024: too few epochs for the short cycles, GNSS needed",
-        "Away from the dikes: troposphere and the two references (11 km apart) remain",
-    ], size=18, bullets=True, space=10)
+            ("87 → 20 mm", "descending misfit before and after the loop closure fix", BLUE))):
+        x = X0 + k * (cw + 300000)
+        b = box(s, x, Y0, cw, 1100000, name=f"Stat {k}")
+        box_text(b, [[(val, {"size": 24, "bold": True, "color": col})],
+                     [(lab, {"size": 14, "color": INK})]], anchor=MSO_ANCHOR.TOP, margin=Pt(10))
+    picture(s, "sksh", X0, Y0 + 1250000, W0, YB - Y0 - 1250000)
+    source(s, "SKSH, 1.1 km from the centre: NGL daily positions relative to REYK; InSAR vertical from ascending + descending")
 
     # ===== question 3 ==================================================================
     divider(prs, 3, "Did the spatial pattern of uplift stay stable between cycles?",
@@ -466,56 +490,40 @@ def build():
 
     s = content_slide(prs, "Since March 2024 the uplift centre has not moved by more than 90 m",
                       "[Speaker 5] 1.5 min. For each cycle an elliptical Gaussian was fitted to the uplift map. Left: "
-                      "fitted centres and half maximum ellipses, coloured by time. Right: distance to the mean centre "
+                      "half maximum ellipses and centres, blue dashed 2020 and 2022, orange since March 2024. Right: shift "
+                      "of each fitted centre from the mean centre "
                       "since 2024. The cycles since March 2024, including the pause, lie within 90 m, with 50 to 90 m "
                       "uncertainty; extent 3.5 by 2.6 km, shape correlation 0.97 to 0.98. 2020 and 2022 lie 0.3 to "
-                      "0.9 km away, but are ten times smaller. The two open symbols are affected by dikes. A stable "
+                      "0.9 km away, but are ten times smaller. The two grey cycles are disturbed by a dike and left off the map. A stable "
                       "surface pattern does not prove a stable source; that needs modelling.")
     picture(s, "pattern", X0, Y0, W0, 4300000)
     text(s, X0, Y0 + 4350000, W0, 500000, [[
         ("< 90 m ", {"bold": True, "color": BLUE, "size": 24}),
         ("centre shift since Mar 2024; extent 3.5 × 2.6 km and shape (r = 0.97 to 0.98) unchanged", {"size": 18})]],
         size=18)
-    source(s, "Open symbols, dashed: Nov 2023 (24 days after the first dike) and Apr 2025 (dike to the north east). "
-              "Jul 2025*: pause, to 3 Feb 2026")
+    source(s, "Grey, not on the map: Nov 2023 (24 days after the first dike) and Apr 2025 (dike to the north east). "
+              "Jul 2025 (pause): to 3 Feb 2026. Bars: 1σ")
 
-    # plan vs reality --------------------------------------------------------------------
-    s = content_slide(prs, "The research plan was kept, with five adjustments",
-                      "[Speaker 5] 1 min. Same data, same questions, GNSS validation. Five changes, each for a "
-                      "concrete reason. Biggest one: no dedicated Sentinel-1 processing, LiCSAR was enough during "
-                      "inflation but not at the dikes. Practical challenges: no local Python or LaTeX, so everything "
-                      "ran in Docker; LiCSBAS ran out of memory with many workers.")
-    table(s, X0, Y0, W0, [
-        ["Plan", "Done", "Reason"],
-        ["Dedicated Sentinel-1 processing where needed", "LiCSAR products only", "Enough during inflation; not at dikes"],
-        ["Default loop closure threshold", "Descending: 3 rad, pixel wise removal", "Nov 2023 step rejected otherwise"],
-        ["Reference at least 15 km away", "At least 24 km, area extended", "Less uplift signal at the reference"],
-        ["Both frames to the latest date", "Descending ends 03.02.2026", "Not yet processed by LiCSAR"],
-        ["Uplift centre 63.88°N, 22.43°W", "Measured peak, 63.866°N, 22.458°W", "Same peak in several periods"],
-    ], col_w=[3.4, 3.4, 3.4], size=16, row_h=Pt(40))
-    text(s, X0, Y0 + 3500000, W0, 1100000, [
-        [("Challenges: ", {"bold": True}), "unwrapping at the dikes, 12 day revisit in 2022 to 2024, "
-                                          "LiCSBAS memory limits, no local tools (all processing in Docker)"],
-    ], size=18)
-
-    # summary -----------------------------------------------------------------------------
+    # summary; plan vs reality and challenges are said aloud (notes) and on backup slide 21 ----
     s = content_slide(prs, "Summary: the rate keeps falling, the pattern stays",
-                      "[Speaker 5] 1 min. One answer per question. Outlook: descending data after February 2026 and "
-                      "offset tracking near the dikes would close the main gaps.")
-    pts = [("1", "Uplift rate fell in steps (11.4 → 4 → 2.6 mm/day) and keeps falling in the pause, "
+                      "[Speaker 5] 1.5 min. One answer per question. Then the research plan: it was kept, same "
+                      "data, same questions, GNSS validation. Main changes: no dedicated Sentinel-1 processing, "
+                      "LiCSAR was enough during inflation but not at the dikes; the descending loop threshold and "
+                      "the reference area were adjusted; the descending frame ends in February 2026. Challenges: "
+                      "unwrapping at the dikes, the 12 day revisit for the short cycles, LiCSBAS memory limits, "
+                      "and no local tools, so everything ran in Docker. Say this aloud: the course asks for it, and it is not on the slide (table on backup slide 21). Outlook: "
+                      "descending data after February 2026 and offset tracking near the dikes would close the "
+                      "main gaps.")
+    pts = [("1", "Uplift rate fell in steps (9.5 → 3.6 → 2.5 mm/day at SENG) and keeps falling in the pause, "
                  "to 0.39 ± 0.05 mm/day"),
            ("2", "InSAR agrees with GNSS within 15 to 20 mm and 0.2 mm/day during inflation, "
                  "but fails next to the dikes"),
            ("3", "Since March 2024 centre, extent and shape of the uplift are stable (< 90 m)")]
     for k, (n, t) in enumerate(pts):
-        y = Y0 + k * 1000000
+        y = Y0 + 300000 + k * 1300000
         c = box(s, X0, y, 650000, 650000, fill=BLUE, shape=MSO_SHAPE.OVAL, name=f"Point {n}")
         box_text(c, [[(n, {"size": 22, "bold": True, "color": WHITE})]], align=PP_ALIGN.CENTER, margin=Pt(0))
         text(s, X0 + 900000, y - 100000, W0 - 900000, 850000, [t], size=20, anchor=MSO_ANCHOR.MIDDLE)
-    b = box(s, X0, Y0 + 3400000, W0, 1000000, name="Outlook")
-    box_text(b, [[("Outlook: ", {"size": 18, "bold": True, "color": BLUE}),
-                  ("descending data after February 2026, offset tracking at the dikes, "
-                   "source modelling to test the stability of the source", {"size": 18})]], margin=Pt(16))
 
     # thank you ---------------------------------------------------------------------------
     s = new_slide(prs, "Schlussfolie", notes="[Speaker 5] Thank the audience and open the discussion.")
@@ -546,11 +554,6 @@ def build():
     ], col_w=[1.3, 1.4, 1.4, 1.4, 1.3, 1.4, 1.4, 1.4], size=13, row_h=Pt(32))
     source(s, "Line fit per period (2 days after an event to 1 day before the next); 60 day windows in the pause")
 
-    s = content_slide(prs, "Backup: SKSH, 1.1 km from the centre, InSAR follows GNSS from 2020 to 2026",
-                      "Backup for questions on the GNSS comparison and the LOS projection.")
-    picture(s, "sksh", X0, Y0, W0, YB - Y0)
-    source(s, "GNSS: NGL daily positions relative to REYK, projected onto the ascending LOS; RMS difference 23 mm")
-
     s = content_slide(prs, "Backup: LiCSBAS settings",
                       "Backup for questions on the processing. Only the descending frame uses the changed step 12 "
                       "settings.")
@@ -564,6 +567,36 @@ def build():
         ["Reference", "5 x 5 px at Straumsvík", "coherence 0.62 and 0.64, 27 km from centre"],
         ["Networks used", "3247 asc, 1513 desc", "303 and 267 epochs, connected"],
     ], col_w=[2.8, 3.4, 4.0], size=16, row_h=Pt(36))
+
+    s = content_slide(prs, "Backup: the research plan was kept, with five adjustments",
+                      "Backup for questions on the deviations from the research plan.")
+    table(s, X0, Y0, W0, [
+        ["Plan", "Done", "Reason"],
+        ["Dedicated Sentinel-1 processing where needed", "LiCSAR products only", "Enough during inflation; not at dikes"],
+        ["Default loop closure threshold", "Descending: 3 rad, pixel wise removal", "Nov 2023 step rejected otherwise"],
+        ["Reference at least 15 km away", "At least 24 km, area extended", "Less uplift signal at the reference"],
+        ["Both frames to the latest date", "Descending ends 03.02.2026", "Not yet processed by LiCSAR"],
+        ["Uplift centre 63.88°N, 22.43°W", "Measured peak, 63.866°N, 22.458°W", "Same peak in several periods"],
+    ], col_w=[3.4, 3.4, 3.4], size=16, row_h=Pt(40))
+    text(s, X0, Y0 + 3500000, W0, 1100000, [
+        [("Challenges: ", {"bold": True}), "unwrapping at the dikes, 12 day revisit in 2022 to 2024, "
+                                          "LiCSBAS memory limits, no local tools (all processing in Docker)"],
+    ], size=18)
+
+    s = content_slide(prs, "Backup: key terms",
+                      "Backup for questions on the terminology. The volcanic terms are also explained on slide 2.")
+    table(s, X0, Y0, W0, [
+        ["Term", "Meaning"],
+        ["Inflation (onset)", "Magma collects at depth and the ground rises; the onset is the date the uplift starts"],
+        ["Dike intrusion", "Magma breaks out sideways in a thin vertical sheet; the ground above the reservoir drops"],
+        ["Cycle", "One period of uplift followed by a dike intrusion or eruption"],
+        ["Pause", "Since August 2025: uplift continues, but no new dike or eruption"],
+        ["Line of sight (LOS)", "Direction from the ground to the satellite; InSAR measures motion only along it"],
+        ["Ascending, descending", "Satellite flying north or south: two viewing directions, combined into vertical and east"],
+        ["Interferogram", "Phase difference between two radar images: the ground motion between the two dates"],
+        ["Unwrapping, coherence", "Turning the repeating phase into distance; fails where motion is fast or the surface changed"],
+        ["Loop closure", "Check that interferograms around a loop of dates sum to zero; flags unwrapping errors"],
+    ], col_w=[2.6, 7.6], size=14, row_h=Pt(30))
 
     prs.save(OUT)
     print(f"wrote {OUT} ({len(prs.slides)} slides)")
