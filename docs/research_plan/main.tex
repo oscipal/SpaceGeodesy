@@ -1,0 +1,100 @@
+\documentclass[listof=totoc,index=totoc,bibliography=totoc,a4paper,12pt,oneside]{scrartcl}
+
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{scrlayer-scrpage} % Removed 'headsepline' and 'automark'
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{array}
+\usepackage{subfig}
+\usepackage{wrapfig}
+\usepackage{units}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{longtable}
+\usepackage{pdfpages}
+\usepackage[titletoc,toc,title,page]{appendix}
+\usepackage{pdflscape}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage[backend=biber, style=numeric, sorting=none]{biblatex}
+
+\addbibresource{references.bib}
+
+\renewcommand{\appendixpagename}{\appendixname}
+\renewcommand{\appendixtocname}{\appendixname}
+
+% \RedeclareSectionCommand[
+%   beforeskip=0pt,
+%   afterskip=1cm
+% ]{chapter}
+
+% Clear all running header fields completely
+% \clearpairfield{head}
+
+% Titelblatt__________________________________________________________________
+\begin{document}
+\begin{titlepage}
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+    \flushleft
+    \includegraphics[height=1.1cm]{Pictures/eth_logo_kurz_pos.eps} 
+\end{minipage}%
+\hfill%
+\begin{minipage}[t]{0.48\textwidth}
+    \flushright
+    \includegraphics[height=1.1cm]{Pictures/LOGO-IGP.jpg}
+\end{minipage}
+
+\vspace{0.8cm}
+
+\begin{center}
+    {\LARGE \bfseries Research Plan: Inflation Cycles at Svartsengi, Iceland: GNSS-InSAR Comparison and Source Stability \par}
+    \vspace{0.3cm}
+    {\large Lecture: Space Geodesy \par}
+    \vspace{0.2cm}
+    {\large Autumn Semester 2026 \par}
+    \vspace{0.5cm}
+
+    \begin{tabular}{r l l}
+        \textbf{Authors:} & Cai Zhihao & (\href{mailto:caizhi@student.ethz.ch}{caizhi@student.ethz.ch}) \\
+                         & Raúl Lara & (\href{mailto:ralara@student.ethz.ch}{ralara@student.ethz.ch}) \\
+                         & Génio Lay da Silva & (\href{glayda@student.ethz.ch}{glayda@student.ethz.ch}) \\
+                         & Diogo Correia & (\href{mailto:dcorreia@student.ethz.ch}{dcorreia@student.ethz.ch}) \\
+                         & Otto Scipal & (\href{oscipal@student.ethz.ch}{oscipal@student.ethz.ch}) \\[0.2cm]
+        % \textbf{Legi-Nrs.:} & \multicolumn{2}{l}{<Legi 1>, <Legi 2>, <Legi 3>, <Legi 4>, <Legi 5>} \\[0.2cm]
+        \textbf{Supervisors:} & \multicolumn{2}{l}{Prof. Dr. Benedikt Soja} \\
+                              & \multicolumn{2}{l}{Zhenyi Zhang     } \\[0.2cm]
+        \textbf{Date:} & \multicolumn{2}{l}{\today}
+    \end{tabular}
+\end{center}
+
+\vspace{0.4cm}
+\hrule
+\vspace{0.6cm}
+\end{titlepage}
+
+% Page Style without Running Headers________________________________________
+\pagestyle{plain} % Uses only bottom page numbers, no running head or line
+
+% Chapters___________________________________________________________________
+\clearpage
+\pagenumbering{arabic}
+
+\input{chapters/01_scientific_background}
+\input{chapters/02_problem_statement}
+\input{chapters/03_methodology}
+\input{chapters/04_expected_results}
+\input{chapters/05_workload_estimation}
+\clearpage
+\input{chapters/ai_tools}
+
+
+\printbibliography
+\end{document}
